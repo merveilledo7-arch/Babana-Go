@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import heroCameroon from '../assets/hero-cameroon.svg';
 import corridorMap from '../assets/corridor-map.svg';
+import MovingCars from '../components/layout/MovingCars'; // <-- Le bon import
 
 export default function HomePage() {
   const { trips } = useApp();
@@ -41,6 +42,10 @@ export default function HomePage() {
           className="absolute inset-0 w-full h-full object-cover object-center"
           src={heroCameroon}
         />
+        
+        {/* Les voitures en mouvement */}
+        <MovingCars /> 
+
         <div className="absolute inset-0 bg-gradient-to-b from-slate-dark/70 via-slate-dark/45 to-slate-dark/80 pointer-events-none" />
 
         <div className="max-w-[1280px] mx-auto px-margin-mobile sm:px-margin relative z-10 flex flex-col items-center">

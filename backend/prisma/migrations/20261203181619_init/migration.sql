@@ -1,186 +1,162 @@
--- CreateEnum
-CREATE TYPE "Role" AS ENUM ('PASSENGER', 'DRIVER', 'ADMIN');
+-- CreateTable
+CREATE TABLE `User` (
+    `id` VARCHAR(191) NOT NULL,
+    `fullName` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `phone` VARCHAR(191) NOT NULL,
+    `passwordHash` VARCHAR(191) NOT NULL,
+    `avatarUrl` VARCHAR(191) NULL,
+    `role` ENUM('PASSENGER', 'DRIVER', 'ADMIN') NOT NULL DEFAULT 'PASSENGER',
+    `driverStatus` ENUM('NONE', 'PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'NONE',
+    `accountStatus` ENUM('ACTIVE', 'SUSPENDED') NOT NULL DEFAULT 'ACTIVE',
+    `licenseNumber` VARCHAR(191) NULL,
+    `cniNumber` VARCHAR(191) NULL,
+    `driverBio` VARCHAR(191) NULL,
+    `subscriptionTier` ENUM('FREE', 'PREMIUM', 'VIP') NOT NULL DEFAULT 'FREE',
+    `subscriptionEnds` DATETIME(3) NULL,
+    `ratingAvg` DOUBLE NOT NULL DEFAULT 5.0,
+    `ratingCount` INTEGER NOT NULL DEFAULT 0,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
 
--- CreateEnum
-CREATE TYPE "DriverStatus" AS ENUM ('NONE', 'PENDING', 'APPROVED', 'REJECTED');
-
--- CreateEnum
-CREATE TYPE "AccountStatus" AS ENUM ('ACTIVE', 'SUSPENDED');
-
--- CreateEnum
-CREATE TYPE "SubscriptionTier" AS ENUM ('FREE', 'PREMIUM', 'VIP');
-
--- CreateEnum
-CREATE TYPE "BookingStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'COMPLETED');
-
--- CreateEnum
-CREATE TYPE "ReportStatus" AS ENUM ('OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED');
+    UNIQUE INDEX `User_email_key`(`email`),
+    UNIQUE INDEX `User_phone_key`(`phone`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE "User" (
-    "id" TEXT NOT NULL,
-    "fullName" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
-    "phone" TEXT NOT NULL,
-    "passwordHash" TEXT NOT NULL,
-    "avatarUrl" TEXT,
-    "role" "Role" NOT NULL DEFAULT 'PASSENGER',
-    "driverStatus" "DriverStatus" NOT NULL DEFAULT 'NONE',
-    "accountStatus" "AccountStatus" NOT NULL DEFAULT 'ACTIVE',
-    "licenseNumber" TEXT,
-    "cniNumber" TEXT,
-    "driverBio" TEXT,
-    "subscriptionTier" "SubscriptionTier" NOT NULL DEFAULT 'FREE',
-    "subscriptionEnds" TIMESTAMP(3),
-    "ratingAvg" DOUBLE PRECISION NOT NULL DEFAULT 5.0,
-    "ratingCount" INTEGER NOT NULL DEFAULT 0,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
+CREATE TABLE `Vehicle` (
+    `id` VARCHAR(191) NOT NULL,
+    `driverId` VARCHAR(191) NOT NULL,
+    `brandModel` VARCHAR(191) NOT NULL,
+    `plateNumber` VARCHAR(191) NOT NULL,
+    `color` VARCHAR(191) NOT NULL,
+    `seats` INTEGER NOT NULL DEFAULT 4,
+    `hasAC` BOOLEAN NOT NULL DEFAULT true,
+    `hasTrunk` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
-    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
-);
+    UNIQUE INDEX `Vehicle_plateNumber_key`(`plateNumber`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE "Vehicle" (
-    "id" TEXT NOT NULL,
-    "driverId" TEXT NOT NULL,
-    "brandModel" TEXT NOT NULL,
-    "plateNumber" TEXT NOT NULL,
-    "color" TEXT NOT NULL,
-    "seats" INTEGER NOT NULL DEFAULT 4,
-    "hasAC" BOOLEAN NOT NULL DEFAULT true,
-    "hasTrunk" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE `Trip` (
+    `id` VARCHAR(191) NOT NULL,
+    `driverId` VARCHAR(191) NOT NULL,
+    `vehicleId` VARCHAR(191) NULL,
+    `departureCity` VARCHAR(191) NOT NULL,
+    `departurePoint` VARCHAR(191) NOT NULL,
+    `arrivalCity` VARCHAR(191) NOT NULL,
+    `arrivalPoint` VARCHAR(191) NOT NULL,
+    `departureDate` VARCHAR(191) NOT NULL,
+    `departureTime` VARCHAR(191) NOT NULL,
+    `durationLabel` VARCHAR(191) NULL,
+    `priceFcfa` INTEGER NOT NULL,
+    `depositPercent` INTEGER NOT NULL DEFAULT 20,
+    `totalSeats` INTEGER NOT NULL,
+    `availableSeats` INTEGER NOT NULL,
+    `instantBooking` BOOLEAN NOT NULL DEFAULT true,
+    `notes` VARCHAR(191) NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
 
-    CONSTRAINT "Vehicle_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Trip" (
-    "id" TEXT NOT NULL,
-    "driverId" TEXT NOT NULL,
-    "vehicleId" TEXT,
-    "departureCity" TEXT NOT NULL,
-    "departurePoint" TEXT NOT NULL,
-    "arrivalCity" TEXT NOT NULL,
-    "arrivalPoint" TEXT NOT NULL,
-    "departureDate" TEXT NOT NULL,
-    "departureTime" TEXT NOT NULL,
-    "durationLabel" TEXT,
-    "priceFcfa" INTEGER NOT NULL,
-    "depositPercent" INTEGER NOT NULL DEFAULT 20,
-    "totalSeats" INTEGER NOT NULL,
-    "availableSeats" INTEGER NOT NULL,
-    "instantBooking" BOOLEAN NOT NULL DEFAULT true,
-    "notes" TEXT,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "Trip_pkey" PRIMARY KEY ("id")
-);
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE "Booking" (
-    "id" TEXT NOT NULL,
-    "tripId" TEXT NOT NULL,
-    "passengerId" TEXT NOT NULL,
-    "seatsBooked" INTEGER NOT NULL DEFAULT 1,
-    "totalPriceFcfa" INTEGER NOT NULL,
-    "depositFcfa" INTEGER NOT NULL,
-    "paymentMethod" TEXT NOT NULL DEFAULT 'MTN MoMo',
-    "status" "BookingStatus" NOT NULL DEFAULT 'PENDING',
-    "pickupNote" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
+CREATE TABLE `Booking` (
+    `id` VARCHAR(191) NOT NULL,
+    `tripId` VARCHAR(191) NOT NULL,
+    `passengerId` VARCHAR(191) NOT NULL,
+    `seatsBooked` INTEGER NOT NULL DEFAULT 1,
+    `totalPriceFcfa` INTEGER NOT NULL,
+    `depositFcfa` INTEGER NOT NULL,
+    `paymentMethod` VARCHAR(191) NOT NULL DEFAULT 'MTN MoMo',
+    `status` ENUM('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'COMPLETED') NOT NULL DEFAULT 'PENDING',
+    `pickupNote` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
 
-    CONSTRAINT "Booking_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Message" (
-    "id" TEXT NOT NULL,
-    "bookingId" TEXT NOT NULL,
-    "senderId" TEXT NOT NULL,
-    "content" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "Message_pkey" PRIMARY KEY ("id")
-);
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE "Review" (
-    "id" TEXT NOT NULL,
-    "tripId" TEXT NOT NULL,
-    "authorId" TEXT NOT NULL,
-    "driverId" TEXT NOT NULL,
-    "rating" INTEGER NOT NULL,
-    "comment" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CREATE TABLE `Message` (
+    `id` VARCHAR(191) NOT NULL,
+    `bookingId` VARCHAR(191) NOT NULL,
+    `senderId` VARCHAR(191) NOT NULL,
+    `content` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
-    CONSTRAINT "Review_pkey" PRIMARY KEY ("id")
-);
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE "Report" (
-    "id" TEXT NOT NULL,
-    "bookingId" TEXT,
-    "reporterId" TEXT NOT NULL,
-    "reportedId" TEXT NOT NULL,
-    "reason" TEXT NOT NULL,
-    "description" TEXT NOT NULL,
-    "status" "ReportStatus" NOT NULL DEFAULT 'OPEN',
-    "adminNote" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
+CREATE TABLE `Review` (
+    `id` VARCHAR(191) NOT NULL,
+    `tripId` VARCHAR(191) NOT NULL,
+    `authorId` VARCHAR(191) NOT NULL,
+    `driverId` VARCHAR(191) NOT NULL,
+    `rating` INTEGER NOT NULL,
+    `comment` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
-    CONSTRAINT "Report_pkey" PRIMARY KEY ("id")
-);
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+-- CreateTable
+CREATE TABLE `Report` (
+    `id` VARCHAR(191) NOT NULL,
+    `bookingId` VARCHAR(191) NULL,
+    `reporterId` VARCHAR(191) NOT NULL,
+    `reportedId` VARCHAR(191) NOT NULL,
+    `reason` VARCHAR(191) NOT NULL,
+    `description` VARCHAR(191) NOT NULL,
+    `status` ENUM('OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED') NOT NULL DEFAULT 'OPEN',
+    `adminNote` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
 
--- CreateIndex
-CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Vehicle_plateNumber_key" ON "Vehicle"("plateNumber");
-
--- AddForeignKey
-ALTER TABLE "Vehicle" ADD CONSTRAINT "Vehicle_driverId_fkey" FOREIGN KEY ("driverId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Trip" ADD CONSTRAINT "Trip_driverId_fkey" FOREIGN KEY ("driverId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
-ALTER TABLE "Trip" ADD CONSTRAINT "Trip_vehicleId_fkey" FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `Vehicle` ADD CONSTRAINT `Vehicle_driverId_fkey` FOREIGN KEY (`driverId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Booking" ADD CONSTRAINT "Booking_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Trip` ADD CONSTRAINT `Trip_driverId_fkey` FOREIGN KEY (`driverId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Booking" ADD CONSTRAINT "Booking_passengerId_fkey" FOREIGN KEY ("passengerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Trip` ADD CONSTRAINT `Trip_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Message" ADD CONSTRAINT "Message_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Booking` ADD CONSTRAINT `Booking_tripId_fkey` FOREIGN KEY (`tripId`) REFERENCES `Trip`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Message" ADD CONSTRAINT "Message_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Booking` ADD CONSTRAINT `Booking_passengerId_fkey` FOREIGN KEY (`passengerId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Review" ADD CONSTRAINT "Review_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Message` ADD CONSTRAINT `Message_bookingId_fkey` FOREIGN KEY (`bookingId`) REFERENCES `Booking`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Review" ADD CONSTRAINT "Review_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Message` ADD CONSTRAINT `Message_senderId_fkey` FOREIGN KEY (`senderId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Review" ADD CONSTRAINT "Review_driverId_fkey" FOREIGN KEY ("driverId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Review` ADD CONSTRAINT `Review_tripId_fkey` FOREIGN KEY (`tripId`) REFERENCES `Trip`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Report" ADD CONSTRAINT "Report_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `Review` ADD CONSTRAINT `Review_authorId_fkey` FOREIGN KEY (`authorId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Report" ADD CONSTRAINT "Report_reporterId_fkey" FOREIGN KEY ("reporterId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Review` ADD CONSTRAINT `Review_driverId_fkey` FOREIGN KEY (`driverId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Report" ADD CONSTRAINT "Report_reportedId_fkey" FOREIGN KEY ("reportedId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `Report` ADD CONSTRAINT `Report_bookingId_fkey` FOREIGN KEY (`bookingId`) REFERENCES `Booking`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Report` ADD CONSTRAINT `Report_reporterId_fkey` FOREIGN KEY (`reporterId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Report` ADD CONSTRAINT `Report_reportedId_fkey` FOREIGN KEY (`reportedId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

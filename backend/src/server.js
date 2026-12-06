@@ -49,9 +49,9 @@ app.use((err, _req, res, _next) => {
 async function startServer() {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    console.log('✅ Connexion réussie : backend Express connecté à MySQL (base babana_go).');
+    console.log('✅ Connexion réussie : backend Express connecté à MySQL/MariaDB (base babana_go).');
   } catch (error) {
-    console.error('❌ Connexion MySQL impossible :', error.message);
+    console.error('❌ Connexion MySQL/MariaDB impossible :', error.message);
   }
 
   app.listen(PORT, () => {

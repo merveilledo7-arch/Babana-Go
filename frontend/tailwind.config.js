@@ -106,6 +106,7 @@ export default {
         'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
         'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '700' }],
       },
+
     },
   },
   plugins: [],
